@@ -17,13 +17,11 @@ LEARNING_RATE = 0.001
 TEST_SPLIT_RATIO = 0.2
 RANDOM_STATE = 42
 
-# --- Filenames for the NEW Robust Model ---
 ROBUST_SCALER_FILENAME = "robust_scaler.joblib"
 ROBUST_LABEL_ENCODER_FILENAME = "robust_label_encoder.joblib"
 ROBUST_MODEL_WEIGHTS_FILENAME = "robust_model_weights.pth"
 
-# --- 1. Data Augmentation Functions ---
-# This is the core of the fix. These functions create messy data.
+
 def add_noise(sequence, noise_level=0.05):
     """Adds random noise to the sequence."""
     noise = np.random.normal(0, noise_level, sequence.shape)
@@ -105,7 +103,7 @@ train_loader = DataLoader(train_dataset, batch_size=BATCH_SIZE, shuffle=True)
 test_loader = DataLoader(test_dataset, batch_size=BATCH_SIZE, shuffle=False)
 print("DataLoaders created.")
 
-# --- 6. Model Definition (Identical to your prediction script) ---
+
 class CNN_LSTM_Model(nn.Module):
     def __init__(self, input_features, num_classes):
         super(CNN_LSTM_Model, self).__init__()
@@ -127,7 +125,6 @@ class CNN_LSTM_Model(nn.Module):
         out = self.fc(lstm_out[:, -1, :])
         return out
 
-# --- 7. Training the New Robust Model ---
 print("--- Step 5: Training New Robust Model ---")
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 model = CNN_LSTM_Model(num_features, num_classes).to(device)
@@ -166,8 +163,7 @@ for epoch in range(NUM_EPOCHS):
         # Save the new robust model weights
         torch.save(model.state_dict(), ROBUST_MODEL_WEIGHTS_FILENAME)
 
-# --- 8. Save the Preprocessing Objects ---
-# These are the same as before, but we save them with new names for clarity
+
 joblib.dump(scaler, ROBUST_SCALER_FILENAME)
 joblib.dump(label_encoder, ROBUST_LABEL_ENCODER_FILENAME)
 
